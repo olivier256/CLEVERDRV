@@ -1,0 +1,51 @@
+# CLEVERDRV - Microsoft C 6.0, MASM 6.0 et NMAKE (ou NMK, plus leger)
+#
+# DOS limite les noms a 8 lettres : le resident s'appelle CLEVERDR.COM,
+# mais la commande CLEVERDRV le trouve.
+#
+# CLEVERDR.COM, le resident :
+#   /AT : modele tiny (.COM)     /Os : optimise la taille
+#   /Gs : sans controle de pile  /Zl : sans bibliotheque C
+#   CLEVERDR.OBJ doit rester le premier : il fixe l'ordre des segments.
+#
+# DC.EXE, l'outil, et TESTDRV.EXE, le programme de test :
+#   /AL : modele large, tout pointeur peut designer la memoire du resident
+#   /Zp1 : structures sans trous     /FPi87 : bibliotheque LLIBC7.LIB
+
+ALL: FOLDER CLEVERDR.COM DC.EXE TESTDRV.EXE
+
+FOLDER:
+	if not exist OBJ\NUL md OBJ
+
+CLEVERDR.COM: OBJ\CLEVERDR.OBJ OBJ\CACHE.OBJ OBJ\INSTALL.OBJ
+	link /TINY /NOD OBJ\CLEVERDR OBJ\CACHE OBJ\INSTALL, CLEVERDR.COM, NUL;
+
+DC.EXE: OBJ\DC.OBJ OBJ\RESIDENT.OBJ OBJ\FAT.OBJ OBJ\LOWLEVEL.OBJ
+	link /NOI /STACK:8192 OBJ\DC OBJ\RESIDENT OBJ\FAT OBJ\LOWLEVEL, DC.EXE, NUL;
+
+TESTDRV.EXE: OBJ\TESTDRV.OBJ OBJ\RESIDENT.OBJ OBJ\FAT.OBJ OBJ\LOWLEVEL.OBJ
+	link /NOI /STACK:8192 OBJ\TESTDRV OBJ\RESIDENT OBJ\FAT OBJ\LOWLEVEL, TESTDRV.EXE, NUL;
+
+OBJ\CLEVERDR.OBJ: CLEVERDR.ASM
+	ml /c /Cx /FoOBJ\CLEVERDR.OBJ CLEVERDR.ASM
+
+OBJ\INSTALL.OBJ: INSTALL.ASM
+	ml /c /Cx /FoOBJ\INSTALL.OBJ INSTALL.ASM
+
+OBJ\CACHE.OBJ: CACHE.C
+	cl /c /AT /W4 /Os /Gs /Zl /FoOBJ\CACHE.OBJ CACHE.C
+
+OBJ\DC.OBJ: DC.C DC.H
+	cl /c /AL /W4 /Os /Zp1 /FPi87 /FoOBJ\DC.OBJ DC.C
+
+OBJ\TESTDRV.OBJ: TESTDRV.C DC.H
+	cl /c /AL /W4 /Os /Zp1 /FPi87 /FoOBJ\TESTDRV.OBJ TESTDRV.C
+
+OBJ\RESIDENT.OBJ: RESIDENT.C DC.H
+	cl /c /AL /W4 /Os /Zp1 /FPi87 /FoOBJ\RESIDENT.OBJ RESIDENT.C
+
+OBJ\FAT.OBJ: FAT.C DC.H
+	cl /c /AL /W4 /Os /Zp1 /FPi87 /FoOBJ\FAT.OBJ FAT.C
+
+OBJ\LOWLEVEL.OBJ: LOWLEVEL.ASM
+	ml /c /FoOBJ\LOWLEVEL.OBJ LOWLEVEL.ASM

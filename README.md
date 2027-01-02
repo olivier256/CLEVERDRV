@@ -1,4 +1,4 @@
-# CLEVERDRV
+# CLEVRDRV
 
 A hard disk cache for MS-DOS, to use **instead of SMARTDRV**. It can show which files it holds, and lock files so that they never leave.
 
@@ -23,10 +23,10 @@ On-screen messages are in French.
 
 ## Installation
 
-Copy `CLEVERDR.COM` and `DC.EXE` to `C:\DOS`. DOS limits file names to 8 characters, so the file is `CLEVERDR.COM`, but typing `CLEVERDRV` works. In `AUTOEXEC.BAT`, replace the SMARTDRV line:
+Copy `CLEVERDR.COM` and `DC.EXE` to `C:\DOS`. DOS limits file names to 8 characters, so the file is `CLEVERDR.COM`, but typing `CLEVRDRV` works. In `AUTOEXEC.BAT`, replace the SMARTDRV line:
 
 ```
-LH C:\DOS\CLEVERDRV
+LH C:\DOS\CLEVRDRV
 C:\DOS\DC +D:\CODE\CODE.EXE
 ```
 
@@ -34,9 +34,9 @@ C:\DOS\DC +D:\CODE\CODE.EXE
 
 | Command | Effect |
 |---|---|
-| `CLEVERDRV` | Installs a 2 MB cache |
-| `CLEVERDRV 4096` | Another size, from 256 to 8192 KB |
-| `CLEVERDRV /U` | Removes it from memory |
+| `CLEVRDRV` | Installs a 2 MB cache |
+| `CLEVRDRV 4096` | Another size, from 256 to 8192 KB |
+| `CLEVRDRV /U` | Removes it from memory |
 | `DC` | Lists the files in the cache |
 | `DC +FILE` | Loads a file and locks it |
 | `DC -FILE` | Removes a file, locked or not |
@@ -47,7 +47,7 @@ After rebuilding a locked program, run `DC +FILE` again: the new version is usua
 
 ## Testing
 
-`TESTDRV` checks that the cache can be trusted. Run it after installing CLEVERDRV, **on a copy of your disk first**. It takes a minute or two.
+`TESTDRV` checks that the cache can be trusted. Run it after installing CLEVRDRV, **on a copy of your disk first**. It takes a minute or two.
 
 ```
 C:\>TESTDRV
@@ -71,7 +71,7 @@ It has been run under QEMU with caches of 256 KB, 512 KB, 2 MB and 8 MB. Startin
 
 ## Limits
 
-- Writes go straight to the disk: CLEVERDRV never delays them.
+- Writes go straight to the disk: CLEVRDRV never delays them.
 - Floppy disks and CD-ROMs are not cached.
 - Locked files can take up to three quarters of the cache.
 - Everything leaves the cache, locks included, when Windows starts or when a program sends the disk an unusual command, such as formatting.
@@ -100,8 +100,8 @@ With Microsoft C 6.0 and MASM 6.0, in the source directory: `NMAKE`, or `NMK`, w
 
 ## How it works
 
-DOS reads and writes hard disks through `INT 13h`. CLEVERDRV intercepts these calls and keeps the data in extended memory, in blocks of 2 KB aligned on disk clusters. A block therefore belongs to a single file.
+DOS reads and writes hard disks through `INT 13h`. CLEVRDRV intercepts these calls and keeps the data in extended memory, in blocks of 2 KB aligned on disk clusters. A block therefore belongs to a single file.
 
 Each block has an entry of 10 bytes in memory: its *tag* (where it comes from on the disk) and its place in a queue, from the oldest to the most recent. A new block replaces the oldest one. Locking a block takes it out of the queue.
 
-When a small read is not in the cache, CLEVERDRV reads the 8 KB around it, because what follows is often needed next.
+When a small read is not in the cache, CLEVRDRV reads the 8 KB around it, because what follows is often needed next.
